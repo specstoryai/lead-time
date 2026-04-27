@@ -632,8 +632,8 @@
   /* ---------- dovetail timeline (slide 5) ----------------------- */
 
   .dovetail {
-    margin: 96px 0 24px;
-    max-width: 980px;
+    margin: 96px auto 24px;
+    max-width: 1080px;
   }
   .dovetail-bar {
     position: relative;
@@ -646,7 +646,7 @@
     height: 100%;
     display: flex; align-items: center; justify-content: center;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.04em;
     position: relative;
     border-radius: 3px;
@@ -745,40 +745,40 @@
   .def-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    margin: 60px 0 0;
-    max-width: 1100px;
+    gap: 22px;
+    margin: 60px auto 0;
+    max-width: 1180px;
   }
   .def-card {
     border: 1px solid var(--line);
     border-left-width: 3px;
     background: var(--ink-2);
     border-radius: 4px;
-    padding: 16px 20px;
+    padding: 22px 28px;
   }
   .def-card.ilt  { border-left-color: var(--accent); }
   .def-card.dora { border-left-color: var(--cyan); }
   .def-card .lab {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 11px;
+    font-size: 12.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
   .def-card.ilt  .lab { color: var(--accent-2); }
   .def-card.dora .lab { color: var(--cyan-2); }
   .def-card .form {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--fg);
-    margin-bottom: 10px;
+    margin-bottom: 14px;
     letter-spacing: -0.01em;
   }
   .def-card .dsc {
-    font-size: 13.5px;
+    font-size: 15.5px;
     color: var(--fg-2);
-    line-height: 1.55;
+    line-height: 1.6;
     margin: 0;
   }
 
@@ -1186,7 +1186,7 @@
   <!-- ============================================================ -->
   <section class="slide" data-slide="5" id="s5">
     <div class="slide-meta"><span class="coord">[ 05 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>DORA's blind spot</span></div>
-    <h2 class="h2">DORA's clock starts at <code style="font-family: inherit; color: var(--cyan);">git commit</code>.<br/>By design, not by mistake.</h2>
+    <h2 class="h2" style="text-align: center; max-width: 1080px; margin-left: auto; margin-right: auto;">DORA's clock starts at <code style="font-family: inherit; color: var(--cyan);">git commit</code>.<br/>By design, not by mistake.</h2>
 
     <div class="dovetail">
       <div class="dovetail-bar">
@@ -1409,9 +1409,9 @@
       </tbody>
     </table>
 
-    <div class="card accent" style="margin-top: 28px; max-width: 1100px;">
+    <div class="card accent" style="margin-top: 28px; max-width: 1180px;">
       <div class="kicker">The claim</div>
-      <p class="body" style="margin: 0; color: var(--fg);">
+      <p class="body" style="margin: 0; color: var(--fg); max-width: none;">
         Tickets are a project-management technology designed for queueing work to humans. <em class="hl">When the picker is an agent, the spec </em><em class="hl"><strong>is</strong></em><em class="hl"> the assignment.</em> Sequencing, pickup, and activation are scaffolding from the assembly-line era. In a truly intent-driven workflow, three of the four collapse to zero. Only Capture remains.
       </p>
     </div>
