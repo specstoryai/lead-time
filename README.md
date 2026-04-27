@@ -4,6 +4,14 @@
 
 ### Measuring the full pipeline in the agentic era
 
+<p>
+  <a href="https://specstoryai.github.io/lead-time/">
+    <img alt="Open the live deck" src="https://img.shields.io/badge/%E2%96%B6%20OPEN%20THE%20DECK-6366f1?style=for-the-badge&labelColor=0a0e16" />
+  </a>
+</p>
+
+<p><strong><a href="https://specstoryai.github.io/lead-time/">specstoryai.github.io/lead-time</a></strong></p>
+
 <p><em>A talk and companion artifacts for product leaders · 2026</em></p>
 
 </div>
