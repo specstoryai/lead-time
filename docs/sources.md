@@ -1,6 +1,6 @@
 # Sources
 
-Every load-bearing claim in [`slides/outline.md`](../slides/outline.md) traces to one of these. Vendor sources are flagged.
+Every claim in [`slides/outline.md`](../slides/outline.md) traces to one of these. Vendor sources are flagged.
 
 ## Lead Time to Value — canonical definitions
 

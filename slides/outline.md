@@ -85,7 +85,7 @@ Verbatim from the guide:
 | **Pickup** | ticket → assigned | backlog prioritization |
 | **Activation** | assigned → first commit | spec ambiguity |
 
-The load-bearing claim: only **Capture** survives intent-driven workflows. When the picker is an agent, the spec *is* the assignment.
+The key claim: only **Capture** survives intent-driven workflows. When the picker is an agent, the spec *is* the assignment.
 
 ## 9 — Bands: where teams currently live
 

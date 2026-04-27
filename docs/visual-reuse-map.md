@@ -26,7 +26,7 @@ All diagrams use semantic CSS variables (`var(--accent)`, `var(--bg-secondary)`,
 ## Components inventoried but not reused
 
 - `TomorrowDiagram` (`diagrams.tsx:169–530`) — visually rich but topically about an aspirational intent-driven workflow, which is the *parent* deck's territory, not this measurement-focused one.
-- `DeploymentFrequencyMini` / `ChangeFailureRateMini` / `MttrMini` (`metrics.tsx:124–399`) — useful if a slide expands DORA's four-keys context, but not load-bearing for this deck's argument.
+- `DeploymentFrequencyMini` / `ChangeFailureRateMini` / `MttrMini` (`metrics.tsx:124–399`) — useful if a slide expands DORA's four-keys context, but not central to this deck's argument.
 
 ## Stoa design tokens to carry
 
