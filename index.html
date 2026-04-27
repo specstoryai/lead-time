@@ -389,6 +389,16 @@
     color: var(--accent-2);
     font-style: italic;
   }
+  .title-slide .subtitle {
+    font-family: "Libre Baskerville", "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(22px, 2.2vw, 34px);
+    color: var(--fg-2);
+    line-height: 1.3;
+    margin: -8px 0 24px;
+    max-width: 30ch;
+    font-weight: 400;
+  }
   .title-slide .byline {
     margin-top: 56px;
     color: var(--mute);
@@ -1009,11 +1019,9 @@
   <!-- ============================================================ -->
   <section class="slide title-slide active" data-slide="1" id="s1">
     <div class="overline">A measurement-focused talk for product leaders</div>
-    <h1 class="h1">Lead Time to <em>Value</em>.<br/>Measuring the full pipeline in the agentic era.</h1>
+    <h1 class="h1">Lead Time to <em>Value</em>.</h1>
+    <p class="subtitle">Measuring the full pipeline in the agentic era.</p>
     <p class="lede">DORA, Flow Time, and DX dashboards all stop at different clocks. This talk is about what's missing in the middle. Measuring it just got harder and more important at the same time.</p>
-    <div class="receipt">
-      Companion to the Intent Lead Time guide and to the parent talk on how product development works in an AI world.
-    </div>
     <div class="byline">
       <strong><a class="author-name" href="https://gregceccarelli.com">Greg Ceccarelli</a></strong>
       <a class="social-link" href="https://www.linkedin.com/in/gregceccarelli/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
@@ -1032,28 +1040,27 @@
   <section class="slide" data-slide="2" id="s2">
     <div class="slide-meta"><span class="coord">[ 02 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>The question</span></div>
     <h2 class="h2">"How fast does Monday's decision become value our customer sees?"</h2>
-    <p class="lede">Not deploy frequency. Not story points. Not Jira cycle time. The full clock, end to end.</p>
 
-    <div class="grid2" style="margin-top: 36px; max-width: 1100px;">
-      <div class="card ghost">
-        <div class="kicker" style="color: var(--mute);">What dashboards measure today</div>
-        <ul style="margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--fg-2); line-height: 1.85;">
+    <div class="grid2" style="margin-top: 44px; max-width: 1280px; gap: 24px;">
+      <div class="card ghost" style="padding: 30px 34px;">
+        <div class="kicker" style="color: var(--mute); font-size: 13px; margin-bottom: 18px;">What dashboards measure today</div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 17.5px; color: var(--fg-2); line-height: 1.9;">
           <li>Deploy frequency</li>
           <li>Cycle time on a Jira ticket</li>
           <li>PR review latency</li>
           <li>Story points per sprint</li>
         </ul>
       </div>
-      <div class="card accent">
-        <div class="kicker">What product leaders are asking</div>
-        <ul style="margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--fg); line-height: 1.85;">
+      <div class="card accent" style="padding: 30px 34px;">
+        <div class="kicker" style="font-size: 13px; margin-bottom: 18px;">What product leaders are asking</div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 17.5px; color: var(--fg); line-height: 1.9;">
           <li>How long from <em class="hl">decision</em> to live in front of users?</li>
           <li>Where does that time actually go?</li>
           <li>Are agents making it <em class="hl">faster</em>, or just making the typing faster?</li>
         </ul>
       </div>
     </div>
-    <p class="tiny" style="margin-top: 20px; max-width: 70ch;">Every dashboard you've bought <em class="hl">almost</em> answers this question. None of them measures the whole thing.</p>
+    <p class="tiny" style="margin-top: 28px; max-width: 78ch;">Every dashboard you've bought <em class="hl">almost</em> answers this question. None of them measures the whole thing.</p>
   </section>
 
   <!-- ============================================================ -->
