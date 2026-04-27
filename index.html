@@ -689,14 +689,17 @@
   .dt-marker.first::before { background: var(--accent); }
   .dt-marker.last::before  { background: var(--cyan); }
   .dt-marker .lab {
-    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
     font-size: 11px; color: var(--fg-2);
     white-space: nowrap;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     letter-spacing: 0.04em;
   }
-  .dt-marker.first .lab { left: 0; transform: none; }
-  .dt-marker.last  .lab { left: auto; right: 0; transform: none; }
+  .dt-marker.first .lab { left: 8px; transform: none; }
+  .dt-marker.last  .lab { left: auto; right: 8px; transform: none; }
+  .dt-marker:not(.first):not(.last) .lab {
+    left: auto; right: 8px; transform: none;
+  }
   .dt-marker .sub {
     position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
     font-size: 10px; color: var(--mute);
@@ -1245,7 +1248,7 @@
   <section class="slide" data-slide="6" id="s6">
     <div class="slide-meta"><span class="coord">[ 06 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Two collapses</span></div>
     <h2 class="h2">Two collapses. One hold-out.</h2>
-    <p class="body" style="max-width: 80ch;">Implementation collapsed from days to hours via agents. Deploy collapsed from days to minutes via CI/CD. Intent capture didn't move. The gap that didn't matter became the gap that matters most.</p>
+    <p class="body" style="max-width: 80ch;">The gap that didn't matter to measure is now the gap that matters most.</p>
 
     <div class="panel-pair">
       <div class="epoch-panel">
