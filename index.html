@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lead Time to Value · Measuring the full pipeline in the agentic era · Greg Ceccarelli</title>
+<meta name="description" content="A measurement-focused talk for product leaders. Places Intent Lead Time inside the broader Lead Time to Value, and names why measuring decision-to-value time is a new hard problem in the agentic era." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* base palette — slightly bluer ink than parent deck */
+    --ink:        #0a0e16;
+    --ink-2:      #0e1320;
+    --ink-3:      #141a28;
+    --line:       #1c2436;
+    --line-2:     #2a334a;
+    --fg:         #eef1f8;
+    --fg-2:       #c4cad9;
+    --mute:       #7a83a0;
+    --mute-2:     #4d556e;
+
+    /* primary accent: Aegean blue (matches the ILT guide) */
+    --accent:     #6366f1;
+    --accent-2:   #818cf8;
+    --accent-dim: rgba(99, 102, 241, 0.14);
+    --accent-low: rgba(99, 102, 241, 0.06);
+
+    /* secondary: cyan — used for "missing schema / unmeasured" callouts */
+    --cyan:       #22d3ee;
+    --cyan-2:     #67e8f9;
+    --cyan-dim:   rgba(34, 211, 238, 0.14);
+
+    /* third color: amber — caveats and steelmanned counter-arguments */
+    --amber:      #fbbf24;
+    --amber-dim:  rgba(251, 191, 36, 0.14);
+
+    /* status */
+    --green:      #34d399;
+    --red:        #fb7185;
+    --violet:     #c4b5fd;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  html { scroll-behavior: auto; }
+  body {
+    background: var(--ink);
+    color: var(--fg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "ss01", "cv01", "cv11";
+    line-height: 1.5;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* faint instrument-panel cross-hatch behind the whole deck */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  code, .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, "JetBrains Mono", monospace;
+    font-feature-settings: "zero", "ss01";
+  }
+  .serif { font-family: "Libre Baskerville", "Times New Roman", serif; }
+
+  /* ---------- top + bottom chrome ---------------------------------- */
+
+  .chrome-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 28px;
+    background: linear-gradient(180deg, rgba(10,14,22,0.92) 0%, rgba(10,14,22,0.0) 100%);
+    pointer-events: none;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--mute);
+    pointer-events: auto;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .brand .glyph {
+    display: inline-flex; align-items: center; gap: 2px;
+    transform: translateY(0);
+  }
+  .brand .glyph i {
+    display: inline-block;
+    width: 1.5px; height: 12px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+  .brand .glyph i:nth-child(2) { height: 9px;  opacity: 0.7; }
+  .brand .glyph i:nth-child(3) { height: 14px; opacity: 1; }
+  .brand .glyph i:nth-child(4) { height: 7px;  opacity: 0.55; }
+  .brand strong { color: var(--fg); font-weight: 600; letter-spacing: 0.02em; text-transform: none; font-family: "Inter", sans-serif; font-size: 12.5px; }
+
+  /* tick-rule progress: small vertical strokes spaced evenly, the
+     active range filled in accent. Replaces the parent's gradient bar. */
+  .progress-track {
+    flex: 1;
+    height: 16px;
+    margin: 0 0 0 12px;
+    pointer-events: auto;
+    position: relative;
+  }
+  .progress-track .ticks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .progress-track .tick {
+    flex: 1;
+    height: 8px;
+    border-right: 1.5px solid var(--line-2);
+    transition: border-color 0.4s ease;
+  }
+  .progress-track .tick:last-child { border-right: 0; }
+  .progress-track .tick.passed { border-right-color: var(--accent); }
+  .progress-track .tick.passed.major { border-right-color: var(--accent-2); }
+  .progress-track .baseline {
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .chrome-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    padding: 14px 28px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgba(10,14,22,0.92) 0%, rgba(10,14,22,0.0) 100%);
+  }
+  .hint {
+    font-size: 11px; color: var(--mute-2); letter-spacing: 0.04em;
+    pointer-events: auto;
+  }
+  .hint kbd {
+    display: inline-block;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--ink-3);
+    border: 1px solid var(--line-2);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--fg-2);
+    margin: 0 2px;
+  }
+  .dots {
+    display: flex; gap: 6px; justify-content: center;
+    pointer-events: auto;
+  }
+  .dot-btn {
+    width: 8px; height: 8px;
+    background: var(--line-2);
+    border: 0; padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    transform: rotate(45deg); /* diamond, not circle — small distinguishing mark */
+  }
+  .dot-btn:hover { background: var(--mute); }
+  .dot-btn.active {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  .counter {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    color: var(--mute);
+    text-align: right;
+    letter-spacing: 0.04em;
+    pointer-events: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter .current { color: var(--fg); }
+
+  /* ---------- slide stage ----------------------------------------- */
+
+  .deck {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 80px 96px 120px;
+    display: flex; flex-direction: column;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    overflow: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .slide.prev {
+    transform: translateY(-8px);
+  }
+
+  /* coordinate-style slide-meta: [ 03 / 15 ] · vertical accent rule · label */
+  .slide-meta {
+    display: flex; align-items: center; gap: 14px;
+    color: var(--mute);
+    font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .slide-meta .coord {
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .slide-meta .coord .total { color: var(--mute-2); }
+  .slide-meta .rule {
+    display: inline-block;
+    width: 1.5px;
+    height: 16px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-dim);
+  }
+
+  /* ---------- typography ----------------------------------------- */
+
+  /* H1 + H2 use Libre Baskerville for editorial tone — distinct device. */
+  .h1 {
+    font-family: "Libre Baskerville", "Times New Roman", serif;
+    font-size: clamp(42px, 5.4vw, 88px);
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.04;
+    margin: 0 0 24px;
+  }
+  .h2 {
+    font-family: "Libre Baskerville", "Times New Roman", serif;
+    font-size: clamp(28px, 3.4vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+    margin: 0 0 24px;
+  }
+  .h3 {
+    font-size: clamp(18px, 1.8vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.006em;
+    line-height: 1.3;
+    margin: 0 0 12px;
+  }
+  .kicker {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 14px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .kicker.cyan { color: var(--cyan); }
+  .kicker.amber { color: var(--amber); }
+  .lede {
+    font-size: clamp(17px, 1.4vw, 21px);
+    color: var(--fg-2);
+    max-width: 60ch;
+    line-height: 1.55;
+  }
+  .body {
+    font-size: clamp(14px, 1.05vw, 17px);
+    color: var(--fg-2);
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+  .body p { margin: 0 0 14px; }
+  .body strong { color: var(--fg); font-weight: 600; }
+  .body em.hl { font-style: normal; color: var(--accent-2); font-weight: 600; }
+  .body em.cyan { font-style: normal; color: var(--cyan); font-weight: 600; }
+  .tiny { font-size: 12px; color: var(--mute); letter-spacing: 0.02em; }
+  .accent { color: var(--accent-2); }
+  .cyan   { color: var(--cyan); }
+  .amber  { color: var(--amber); }
+
+  /* ---------- reusable blocks ------------------------------------ */
+
+  .card {
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+  .card.accent {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .card.cyan {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+  .card.amber {
+    border-color: var(--amber);
+    background: var(--amber-dim);
+  }
+  .card.ghost {
+    border: 1px dashed var(--line-2);
+    background: transparent;
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px;
+    background: var(--ink-3);
+    border: 1px solid var(--line-2);
+    border-radius: 99px;
+    font-size: 11px;
+    color: var(--fg-2);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.02em;
+  }
+  .pill.accent { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-2); }
+  .pill.cyan   { background: var(--cyan-dim);   border-color: var(--cyan);   color: var(--cyan-2); }
+  .pill.amber  { background: var(--amber-dim);  border-color: var(--amber);  color: var(--amber); }
+
+  /* table */
+  table.basic {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: var(--fg-2);
+  }
+  table.basic thead th {
+    text-align: left;
+    font-size: 10.5px;
+    color: var(--mute);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-bottom: 1px solid var(--line-2);
+    padding: 10px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  table.basic td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.basic tr:last-child td { border-bottom: 0; }
+  table.basic td strong { color: var(--fg); font-weight: 600; }
+  table.basic td.mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--fg-2);
+  }
+  table.basic td.dim { color: var(--mute); }
+  table.basic tr.miss td { background: linear-gradient(90deg, var(--cyan-dim), transparent 70%); }
+  table.basic tr.miss td:first-child { color: var(--cyan); font-weight: 600; }
+
+  /* ---------- title slide --------------------------------------- */
+
+  .title-slide { justify-content: center; }
+  .title-slide .overline {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    font-weight: 600;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .title-slide .h1 em {
+    color: var(--accent-2);
+    font-style: italic;
+  }
+  .title-slide .byline {
+    margin-top: 56px;
+    color: var(--mute);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .title-slide .byline strong { color: var(--fg); }
+  .title-slide .receipt {
+    margin-top: 28px;
+    color: var(--fg-2);
+    max-width: 56ch;
+    font-size: 18px;
+    font-style: italic;
+    border-left: 2px solid var(--accent);
+    padding-left: 18px;
+    line-height: 1.55;
+    font-family: "Libre Baskerville", serif;
+  }
+  a.author-name {
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--line-2);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  a.author-name:hover { color: var(--accent-2); border-bottom-color: var(--accent); }
+  a.social-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--mute);
+    padding: 0 2px;
+    vertical-align: middle;
+    transition: color 0.15s ease;
+  }
+  a.social-link:hover { color: var(--accent-2); text-decoration: none; }
+
+  /* ---------- genealogy timeline (slide 3) ---------------------- */
+
+  .gene-wrap { margin-top: 28px; max-width: 1100px; }
+  .gene-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 110px;
+    align-items: center;
+    gap: 18px;
+    margin: 14px 0;
+  }
+  .gene-row .name {
+    font-size: 13px; color: var(--fg);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .gene-row .name .sub { display: block; color: var(--mute); font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .gene-track {
+    position: relative;
+    height: 22px;
+    border-radius: 3px;
+    background: linear-gradient(90deg,
+      transparent,
+      rgba(255,255,255,0.025) 8%,
+      rgba(255,255,255,0.025) 92%,
+      transparent);
+  }
+  .gene-track::before, .gene-track::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--line-2);
+  }
+  .gene-track::before { left: 8%; }
+  .gene-track::after  { right: 8%; }
+  .gene-seg {
+    position: absolute; top: 4px; bottom: 4px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    display: flex; align-items: center; padding: 0 8px;
+    font-size: 10px; color: var(--accent-2);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .gene-seg.cyan { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan-2); }
+  .gene-row .frame { font-size: 11px; color: var(--mute); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .gene-axis {
+    display: grid;
+    grid-template-columns: 220px 1fr 110px;
+    gap: 18px;
+    margin-top: 24px;
+    color: var(--mute-2);
+    font-size: 10.5px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .gene-axis .ax {
+    display: flex; justify-content: space-between;
+    padding: 0 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- formula card (slide 4) ---------------------------- */
+
+  .formula-card {
+    margin-top: 26px;
+    padding: 28px 32px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background:
+      radial-gradient(ellipse at top left, rgba(99, 102, 241, 0.10) 0%, transparent 55%),
+      var(--ink-2);
+    max-width: 1080px;
+  }
+  .formula-card .formula {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: clamp(15px, 1.3vw, 20px);
+    color: var(--accent-2);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding: 4px 0 18px;
+    border-bottom: 1px dashed rgba(99,102,241,0.35);
+  }
+  .formula-card .attrib {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    color: var(--mute);
+    letter-spacing: 0.04em;
+    margin-top: 8px;
+  }
+  .formula-card .attrib a { color: var(--mute); border-bottom: 1px dotted var(--line-2); }
+  .formula-card .attrib a:hover { color: var(--accent-2); }
+
+  /* 5-stage breakdown */
+  .ltv-stages {
+    margin: 36px 0 8px;
+    position: relative;
+  }
+  .ltv-bracket {
+    position: absolute;
+    top: 0;
+    height: 8px;
+    border: 1px solid;
+    border-bottom: 0;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-weight: 700;
+  }
+  .ltv-bracket .bk-label {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--ink-2);
+    padding: 0 8px;
+  }
+  .ltv-bracket.ship    { border-color: var(--accent); color: var(--accent-2); }
+  .ltv-bracket.realize { border-color: var(--cyan);   color: var(--cyan-2); }
+
+  .ltv-bar {
+    display: flex;
+    height: 44px;
+    margin-top: 32px;
+    gap: 2px;
+  }
+  .ltv-seg {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    border-radius: 3px;
+    text-align: center;
+    padding: 0 6px;
+  }
+  .ltv-seg.ship    { background: var(--accent-dim); border: 1px solid var(--accent); color: var(--accent-2); }
+  .ltv-seg.realize { background: var(--cyan-dim);   border: 1px solid var(--cyan);   color: var(--cyan-2); }
+  .ltv-axis {
+    display: flex;
+    margin-top: 8px;
+    color: var(--mute);
+    font-size: 10px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ltv-axis span {
+    flex: 1;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .ltv-axis span:first-child { text-align: left; }
+  .ltv-axis span:last-child  { text-align: right; }
+
+  .formula-card .halves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 26px;
+  }
+  .formula-card .half {
+    padding: 14px 16px;
+    background: var(--ink-3);
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .formula-card .half.ship    { border-color: rgba(99,102,241,0.4); }
+  .formula-card .half.cyan    { border-color: rgba(34,211,238,0.4); }
+  .formula-card .half .lab {
+    font-size: 10.5px; color: var(--accent); letter-spacing: 0.16em;
+    text-transform: uppercase; font-weight: 600;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    margin-bottom: 6px;
+  }
+  .formula-card .half.cyan .lab { color: var(--cyan); }
+  .formula-card .half h4 { font-size: 16px; color: var(--fg); margin: 0 0 6px; font-weight: 600; }
+  .formula-card .half p  { font-size: 13px; color: var(--fg-2); margin: 0; line-height: 1.55; }
+  .formula-card .half .stages {
+    margin-top: 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    color: var(--mute);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- dovetail timeline (slide 5) ----------------------- */
+
+  .dovetail {
+    margin: 50px 0 24px;
+    max-width: 980px;
+  }
+  .dovetail-bar {
+    position: relative;
+    height: 50px;
+    display: flex;
+    border-radius: 4px;
+    overflow: visible;
+  }
+  .dt-seg {
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    position: relative;
+    border-radius: 3px;
+  }
+  .dt-seg.ilt {
+    flex: 5;
+    background: repeating-linear-gradient(
+      45deg,
+      var(--accent-dim) 0,
+      var(--accent-dim) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+    border: 1px solid var(--accent);
+    color: var(--accent-2);
+  }
+  .dt-seg.dora {
+    flex: 2;
+    background: rgba(34, 211, 238, 0.10);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    border-left: 0;
+    margin-left: -1px;
+  }
+  .dt-marker {
+    position: absolute;
+    top: -36px; bottom: -28px;
+    width: 1.5px;
+    background: var(--fg-2);
+  }
+  .dt-marker::before {
+    content: ""; position: absolute; top: 0; left: -4px;
+    width: 9px; height: 9px;
+    background: var(--fg);
+    border-radius: 50%;
+  }
+  .dt-marker.first::before { background: var(--accent); }
+  .dt-marker.last::before  { background: var(--cyan); }
+  .dt-marker .lab {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--fg-2);
+    white-space: nowrap;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.04em;
+  }
+  .dt-marker.first .lab { left: 0; transform: none; }
+  .dt-marker.last  .lab { left: auto; right: 0; transform: none; }
+  .dt-marker .sub {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: var(--mute);
+    white-space: nowrap; padding-top: 8px;
+  }
+  .dt-marker.first .sub { left: 0; transform: none; text-align: left; }
+  .dt-marker.last  .sub { left: auto; right: 0; transform: none; text-align: right; }
+  .dt-bracket {
+    position: absolute; top: -54px;
+    height: 8px;
+    border: 1px solid;
+    border-bottom: 0;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-weight: 700;
+  }
+  .dt-bracket .bk-label {
+    position: absolute;
+    top: -16px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--ink);
+    padding: 0 8px;
+  }
+  .dt-bracket.ilt  { border-color: var(--accent); color: var(--accent-2); }
+  .dt-bracket.dora { border-color: var(--cyan);   color: var(--cyan-2); }
+
+  /* ---------- yesterday/today panels (slide 6) ----------------- */
+
+  .panel-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 20px;
+  }
+  .epoch-panel {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--ink-2);
+    padding: 18px 22px 22px;
+  }
+  .epoch-panel.now { border-color: var(--accent); background:
+    radial-gradient(ellipse at top left, rgba(99,102,241,0.08) 0%, transparent 60%),
+    var(--ink-2);
+  }
+  .epoch-panel .ep-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .epoch-panel .ep-head .yr {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    color: var(--mute);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .epoch-panel.now .ep-head .yr { color: var(--accent); }
+  .epoch-panel h3 { margin: 0; font-size: 18px; color: var(--fg); font-weight: 600; }
+  .epoch-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .epoch-row:first-of-type { border-top: 0; }
+  .epoch-row .lbl {
+    font-size: 12px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .epoch-row .bar {
+    height: 12px;
+    border-radius: 2px;
+    background: var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .epoch-row .bar .fill {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    background: var(--accent);
+  }
+  .epoch-row .bar .fill.cyan { background: var(--cyan); }
+  .epoch-row .val {
+    grid-column: 2;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px; color: var(--fg-2); margin-top: 2px;
+  }
+  .epoch-row .val.warn { color: var(--amber); font-weight: 600; }
+
+  /* ---------- composition diagram styles ----------------------- */
+
+  .ilt-comp svg { display: block; max-width: 100%; height: auto; }
+  .ilt-bands svg { display: block; max-width: 100%; height: auto; }
+
+  /* ---------- sub-latency table flourish (slide 8) ------------- */
+
+  .stripe {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 1px;
+    background: var(--accent);
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  .stripe.fade-1 { opacity: 0.75; }
+  .stripe.fade-2 { opacity: 0.55; }
+  .stripe.fade-3 { opacity: 0.4; }
+
+  /* ---------- counter cards (slide 12) ------------------------- */
+
+  .counter-card {
+    border: 1px solid var(--line);
+    background: var(--ink-2);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .counter-card .claim {
+    font-size: 14px; color: var(--amber);
+    font-style: italic;
+    margin-bottom: 10px;
+    line-height: 1.5;
+    border-left: 2px solid var(--amber);
+    padding-left: 12px;
+  }
+  .counter-card .reply {
+    font-size: 13.5px;
+    color: var(--fg-2);
+    line-height: 1.55;
+  }
+  .counter-card .reply strong { color: var(--fg); }
+
+  /* ---------- schema slide (13) -------------------------------- */
+
+  .schema-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+    max-width: 1100px;
+  }
+  .schema-card {
+    border: 1px dashed var(--cyan);
+    background: var(--cyan-dim);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .schema-card .hd {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px; color: var(--cyan); letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 700;
+    margin-bottom: 6px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .schema-card .hd .num {
+    background: var(--cyan); color: var(--ink);
+    padding: 1px 6px; border-radius: 3px; font-weight: 700;
+  }
+  .schema-card h4 { margin: 0 0 6px; font-size: 18px; color: var(--fg); font-weight: 600; }
+  .schema-card p { margin: 0; font-size: 13.5px; color: var(--fg-2); line-height: 1.55; }
+  .schema-card p .closest { color: var(--mute); font-style: italic; }
+
+  /* ---------- glossary table (appendix A) ---------------------- */
+
+  .glossary {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    column-gap: 24px; row-gap: 8px;
+    max-width: 1080px; margin-top: 16px;
+  }
+  .glossary dt {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px; color: var(--accent-2);
+    font-weight: 600;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .glossary dd {
+    margin: 0;
+    font-size: 13.5px; color: var(--fg-2);
+    line-height: 1.55;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+
+  /* ---------- sources list (appendix B) ------------------------ */
+
+  .src-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 28px;
+    max-width: 1180px;
+    margin-top: 14px;
+  }
+  .src-grid h4 {
+    margin: 0 0 8px;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .src-grid ul {
+    margin: 0; padding: 0; list-style: none;
+    font-size: 13px; color: var(--fg-2);
+    line-height: 1.6;
+  }
+  .src-grid li { padding: 3px 0; }
+  .src-grid a { color: var(--fg); }
+  .src-grid a:hover { color: var(--accent-2); }
+  .src-grid .vendor::after {
+    content: "vendor";
+    margin-left: 6px;
+    font-size: 9px;
+    background: var(--amber-dim);
+    color: var(--amber);
+    padding: 1px 5px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+  }
+
+  /* ---------- shared SVG defaults ------------------------------ */
+  svg .ax-line { stroke: var(--line-2); stroke-width: 1; }
+  svg .ax-tick { stroke: var(--mute-2); stroke-width: 1; }
+  svg .ax-label {
+    fill: var(--mute);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  /* ---------- responsive cleanup ------------------------------- */
+  @media (max-width: 1100px) {
+    .slide { padding: 72px 56px 110px; }
+    .panel-pair, .grid2, .schema-grid, .src-grid, .formula-card .halves {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- top chrome: brand glyph + tick-rule progress -->
+<div class="chrome-top">
+  <div class="brand">
+    <span class="glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span><strong>Lead Time to Value</strong> · Measuring the full pipeline · 2026</span>
+  </div>
+  <div class="progress-track" id="progress">
+    <div class="baseline"></div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+</div>
+
+<!-- slide deck -->
+<main class="deck" id="deck">
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 1 — Title                                               -->
+  <!-- ============================================================ -->
+  <section class="slide title-slide active" data-slide="1" id="s1">
+    <div class="overline">A measurement-focused talk for product leaders</div>
+    <h1 class="h1">Lead Time to <em>Value</em>.<br/>Measuring the full pipeline in the agentic era.</h1>
+    <p class="lede">DORA, Flow Time, and DX dashboards all stop at different clocks. This talk is about what's missing in the middle — and why measuring it just got harder, and more important, at the same time.</p>
+    <div class="receipt">
+      Companion to the Intent Lead Time guide and to the parent talk on how product development works in an AI world.
+    </div>
+    <div class="byline">
+      <strong><a class="author-name" href="https://gregceccarelli.com">Greg Ceccarelli</a></strong>
+      <a class="social-link" href="https://www.linkedin.com/in/gregceccarelli/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+      <a class="social-link" href="https://x.com/gregce10" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+      </a>
+      &middot; Co-founder &amp; CPO, SpecStory &middot; Building <a href="https://withstoa.com">withstoa.com</a> &middot; 2026
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 2 — The question                                        -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="2" id="s2">
+    <div class="slide-meta"><span class="coord">[ 02 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>The question</span></div>
+    <h2 class="h2">"How fast does Monday's decision become value our customer sees?"</h2>
+    <p class="lede">Not deploy frequency. Not story points. Not Jira cycle time. The full clock, end to end.</p>
+
+    <div class="grid2" style="margin-top: 36px; max-width: 1100px;">
+      <div class="card ghost">
+        <div class="kicker" style="color: var(--mute);">What dashboards measure today</div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--fg-2); line-height: 1.85;">
+          <li>Deploy frequency</li>
+          <li>Cycle time on a Jira ticket</li>
+          <li>PR review latency</li>
+          <li>Story points per sprint</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <div class="kicker">What product leaders are asking</div>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--fg); line-height: 1.85;">
+          <li>How long from <em class="hl">decision</em> to live in front of users?</li>
+          <li>Where does that time actually go?</li>
+          <li>Are agents making it <em class="hl">faster</em> — or just making the typing faster?</li>
+        </ul>
+      </div>
+    </div>
+    <p class="tiny" style="margin-top: 20px; max-width: 70ch;">Every dashboard you've bought <em class="hl">almost</em> answers this question. None of them measures the whole thing.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 3 — Genealogy of "value stream"                         -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="3" id="s3">
+    <div class="slide-meta"><span class="coord">[ 03 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Genealogy</span></div>
+    <h2 class="h2">Four "lead times". They don't measure the same thing.</h2>
+    <p class="body" style="max-width: 76ch;">Every framework is right about its own clock. None of them measures the whole pipeline. Each row below is a canonical definition; the bar shows the segment of the pipeline it actually covers.</p>
+
+    <div class="gene-wrap">
+      <div class="gene-row">
+        <div class="name">Lean / Reinertsen<span class="sub">Developing Products in Half the Time, 1991</span></div>
+        <div class="gene-track">
+          <div class="gene-seg" style="left: 8%; right: 8%;">opportunity → market</div>
+        </div>
+        <div class="frame">whole stream</div>
+      </div>
+      <div class="gene-row">
+        <div class="name">Flow Framework / Kersten<span class="sub">Project to Product, 2018 (Tasktop / Planview)</span></div>
+        <div class="gene-track">
+          <div class="gene-seg" style="left: 22%; right: 8%;">request → delivered</div>
+        </div>
+        <div class="frame">post-request</div>
+      </div>
+      <div class="gene-row">
+        <div class="name">SEI vendors<span class="sub">Jellyfish, LinearB, Faros, DX, Swarmia</span></div>
+        <div class="gene-track">
+          <div class="gene-seg" style="left: 50%; right: 16%;">ticket in-progress → merged</div>
+        </div>
+        <div class="frame">post-ticket</div>
+      </div>
+      <div class="gene-row">
+        <div class="name">DORA<span class="sub">Forsgren et al., 2014; dora.dev</span></div>
+        <div class="gene-track">
+          <div class="gene-seg cyan" style="left: 64%; right: 8%;">commit → production</div>
+        </div>
+        <div class="frame">post-commit</div>
+      </div>
+      <div class="gene-axis">
+        <div></div>
+        <div class="ax">
+          <span>decision</span>
+          <span>captured</span>
+          <span>ticketed</span>
+          <span>committed</span>
+          <span>shipped</span>
+          <span>realized</span>
+        </div>
+        <div></div>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top: 30px; max-width: 80ch;">
+      Reinertsen named it before software did: <em>"fuzziness consumes time."</em> Software adopted Lean and DevOps but largely skipped instrumenting the front end of its own value stream.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 4 — Define Lead Time to Value                           -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="4" id="s4">
+    <div class="slide-meta"><span class="coord">[ 04 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Definition</span></div>
+    <h2 class="h2">Lead Time to Value, defined.</h2>
+    <p class="lede" style="font-style: italic;">"The elapsed time from when work is requested until it delivers measurable value to customers or the business."</p>
+
+    <div class="formula-card">
+      <div class="kicker">The umbrella · five stages, two halves</div>
+      <div class="formula">LTTV &nbsp;=&nbsp; Discovery &nbsp;+&nbsp; Development &nbsp;+&nbsp; Deployment &nbsp;+&nbsp; Adoption &nbsp;+&nbsp; Value Realisation</div>
+      <div class="attrib">Definition and breakdown: <a href="https://agilebyfarr.com/2025/10/lead-time-to-value-the-metric-that-actually-matters/">Agile by Farr · Lead Time to Value: The Metric That Actually Matters</a> (Oct 2025).</div>
+
+      <div class="ltv-stages">
+        <!-- Brackets -->
+        <div class="ltv-bracket ship" style="left: 0; width: calc((3 / 5) * 100% - 1px);">
+          <span class="bk-label">LEAD TIME TO SHIP · this deck</span>
+        </div>
+        <div class="ltv-bracket realize" style="left: calc((3 / 5) * 100% + 1px); width: calc((2 / 5) * 100% - 1px);">
+          <span class="bk-label">LEAD TIME TO REALIZE · for another deck</span>
+        </div>
+
+        <!-- Bar -->
+        <div class="ltv-bar">
+          <div class="ltv-seg ship">Discovery</div>
+          <div class="ltv-seg ship">Development</div>
+          <div class="ltv-seg ship">Deployment</div>
+          <div class="ltv-seg realize">Adoption</div>
+          <div class="ltv-seg realize">Value realisation</div>
+        </div>
+
+        <!-- Axis -->
+        <div class="ltv-axis">
+          <span>request</span>
+          <span>code complete</span>
+          <span>shipped</span>
+          <span>engagement</span>
+          <span>impact</span>
+        </div>
+      </div>
+
+      <div class="halves">
+        <div class="half ship">
+          <div class="lab">Half 1 · the topic of this deck</div>
+          <h4>Lead Time to Ship</h4>
+          <p>Decision made → change running in production. Bounded by events that <em>can</em> be timestamped if we choose to instrument them.</p>
+          <div class="stages">stages: discovery · development · deployment</div>
+        </div>
+        <div class="half cyan">
+          <div class="lab">Half 2 · for another deck</div>
+          <h4>Lead Time to Realize</h4>
+          <p>In production → outcome signal (revenue, retention, NPS delta). Lagging, noisy, confounded. A different measurement problem.</p>
+          <div class="stages">stages: adoption · value realisation</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top: 22px; max-width: 90ch;">
+      <em>"Every day a feature waits to deliver value is a day your organisation pays for work it hasn't yet benefited from."</em> &mdash; Farr, 2025. The bottleneck moved into <em class="hl">Lead Time to Ship</em>, which is why this deck focuses there. Lead Time to Realize matters too, but it can't be the only clock you steer by.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 5 — DORA's blind spot                                   -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="5" id="s5">
+    <div class="slide-meta"><span class="coord">[ 05 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>DORA's blind spot</span></div>
+    <h2 class="h2">DORA's clock starts at <code style="font-family: inherit; color: var(--cyan);">git commit</code>.<br/>By design, not by mistake.</h2>
+
+    <div class="dovetail">
+      <div class="dovetail-bar">
+        <!-- ILT bracket -->
+        <div class="dt-bracket ilt" style="left: 0; width: calc(5/7 * 100%);">
+          <span class="bk-label">INTENT LEAD TIME</span>
+        </div>
+        <!-- DORA bracket -->
+        <div class="dt-bracket dora" style="left: calc(5/7 * 100%); width: calc(2/7 * 100%);">
+          <span class="bk-label">DORA · LEAD TIME FOR CHANGES</span>
+        </div>
+
+        <div class="dt-seg ilt">decision &rarr; first commit</div>
+        <div class="dt-seg dora">commit &rarr; production</div>
+
+        <div class="dt-marker first" style="left: 0;">
+          <span class="lab">Decision</span>
+          <span class="sub">"we'll do this"</span>
+        </div>
+        <div class="dt-marker" style="left: calc(5/7 * 100%);">
+          <span class="lab">First commit</span>
+          <span class="sub">handoff event</span>
+        </div>
+        <div class="dt-marker last" style="left: 100%;">
+          <span class="lab">Production</span>
+          <span class="sub">deployed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top: 80px; max-width: 1100px;">
+      <div class="card">
+        <div class="kicker">Why it was right then</div>
+        <p class="body" style="margin: 0;">In 2014, nothing upstream of <code>git commit</code> was reliably measurable for most teams. DORA picked the part of the pipeline CI/CD, infrastructure, and release engineering could directly improve. That was the correct call for its decade.</p>
+      </div>
+      <div class="card cyan">
+        <div class="kicker cyan">Why it's a gap now</div>
+        <p class="body" style="margin: 0;">The expensive work used to begin where DORA's clock starts. With agents, it now <em class="cyan">ends</em> there. Coding is no longer the long pole — the long pole is everything that happens before a single line of code gets written.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 6 — Two collapses, one hold-out                         -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="6" id="s6">
+    <div class="slide-meta"><span class="coord">[ 06 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Two collapses</span></div>
+    <h2 class="h2">Two collapses. One hold-out.</h2>
+    <p class="body" style="max-width: 80ch;">Implementation collapsed from days to hours via agents. Deploy collapsed from days to minutes via CI/CD. Intent capture didn't move. The gap that didn't matter became the gap that matters most.</p>
+
+    <div class="panel-pair">
+      <div class="epoch-panel">
+        <div class="ep-head">
+          <h3>Yesterday</h3>
+          <div class="yr">2014 · DORA's world</div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Intent capture</div>
+          <div class="bar"><div class="fill" style="width: 100%; background: var(--mute);"></div></div>
+          <div class="val">~ weeks</div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Implementation</div>
+          <div class="bar"><div class="fill" style="width: 80%; background: var(--mute);"></div></div>
+          <div class="val">days &mdash; weeks</div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Deploy</div>
+          <div class="bar"><div class="fill" style="width: 50%; background: var(--mute);"></div></div>
+          <div class="val">hours &mdash; days</div>
+        </div>
+      </div>
+
+      <div class="epoch-panel now">
+        <div class="ep-head">
+          <h3>Today</h3>
+          <div class="yr">2026 · Agents + mature CI/CD</div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Intent capture</div>
+          <div class="bar"><div class="fill" style="width: 100%;"></div></div>
+          <div class="val warn">~ weeks &nbsp;<span style="color: var(--amber);">↳ unchanged</span></div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Implementation</div>
+          <div class="bar"><div class="fill" style="width: 14%;"></div></div>
+          <div class="val">hours <span style="color: var(--accent-2);">↳ agents</span></div>
+        </div>
+        <div class="epoch-row">
+          <div class="lbl">Deploy</div>
+          <div class="bar"><div class="fill cyan" style="width: 5%;"></div></div>
+          <div class="val">minutes <span style="color: var(--cyan);">↳ CI/CD</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top: 22px; max-width: 90ch;">
+      DORA 2025: <em>"AI accelerates software development, but that acceleration can expose weaknesses downstream… an increase in change volume leads to instability."</em>
+      &nbsp;·&nbsp; InfoQ / Agoda 2026: <em>"Human authority is migrating upward in the abstraction stack — from writing code to defining and governing intent."</em>
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 7 — Inside Lead Time to Ship                            -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="7" id="s7">
+    <div class="slide-meta"><span class="coord">[ 07 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Inside Lead Time to Ship</span></div>
+    <h2 class="h2">Where the time actually lives.</h2>
+    <p class="lede">Lead Time to Ship = Intent Lead Time + DORA Lead Time for Changes. They dovetail at the commit. No overlap. No gap.</p>
+
+    <div class="ilt-comp" style="margin-top: 36px; max-width: 980px;">
+      <svg viewBox="0 0 720 200" role="img" aria-label="Intent Lead Time composition: four sub-latencies — Capture, Sequencing, Pickup, Activation — stacked end-to-end between Decision and First commit. Followed by DORA's Lead Time for Changes from First commit to Production.">
+        <!-- Phase labels (top of ILT segments) -->
+        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="10.5" letter-spacing="0.08em" font-weight="600" fill="#818cf8" text-anchor="middle">
+          <text x="135" y="38">CAPTURE</text>
+          <text x="240" y="38">SEQUENCING</text>
+          <text x="345" y="38">PICKUP</text>
+          <text x="450" y="38">ACTIVATION</text>
+        </g>
+
+        <!-- ILT bracket -->
+        <line x1="60" y1="46" x2="510" y2="46" stroke="#6366f1" stroke-width="1" opacity="0.5" />
+        <line x1="60" y1="42" x2="60" y2="46" stroke="#6366f1" stroke-width="1" opacity="0.5" />
+        <line x1="510" y1="42" x2="510" y2="46" stroke="#6366f1" stroke-width="1" opacity="0.5" />
+        <text x="285" y="20" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#6366f1" text-anchor="middle" letter-spacing="0.12em">INTENT LEAD TIME</text>
+
+        <!-- DORA bracket -->
+        <line x1="510" y1="46" x2="660" y2="46" stroke="#22d3ee" stroke-width="1" opacity="0.5" />
+        <line x1="660" y1="42" x2="660" y2="46" stroke="#22d3ee" stroke-width="1" opacity="0.5" />
+        <text x="585" y="20" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#22d3ee" text-anchor="middle" letter-spacing="0.12em">DORA LTFC</text>
+
+        <!-- ILT bar segments (4 sub-latencies, fading opacity) -->
+        <rect x="60"  y="56" width="110" height="34" fill="#6366f1" opacity="0.95" rx="4" />
+        <rect x="171" y="56" width="108" height="34" fill="#6366f1" opacity="0.7" />
+        <rect x="280" y="56" width="108" height="34" fill="#6366f1" opacity="0.5" />
+        <rect x="389" y="56" width="120" height="34" fill="#6366f1" opacity="0.35" rx="0" />
+
+        <!-- DORA bar (single segment) -->
+        <rect x="510" y="56" width="150" height="34" fill="#22d3ee" opacity="0.18" stroke="#22d3ee" stroke-width="1" rx="4" />
+        <text x="585" y="78" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" fill="#22d3ee" text-anchor="middle">commit &rarr; prod</text>
+
+        <!-- Tick marks at boundaries -->
+        <g stroke="#7a83a0" stroke-width="1">
+          <line x1="60"  y1="92" x2="60"  y2="100" />
+          <line x1="170" y1="92" x2="170" y2="100" />
+          <line x1="280" y1="92" x2="280" y2="100" />
+          <line x1="390" y1="92" x2="390" y2="100" />
+          <line x1="510" y1="92" x2="510" y2="100" />
+          <line x1="660" y1="92" x2="660" y2="100" />
+        </g>
+
+        <!-- Boundary labels (bottom) -->
+        <g font-family="Inter, system-ui, sans-serif" font-size="11" fill="#eef1f8" font-weight="500">
+          <text x="56"  y="116" text-anchor="start">Decision</text>
+          <text x="170" y="116" text-anchor="middle">Artifact recorded</text>
+          <text x="280" y="116" text-anchor="middle">Ticket created</text>
+          <text x="390" y="116" text-anchor="middle">Assigned</text>
+          <text x="510" y="116" text-anchor="middle" fill="#22d3ee">First commit</text>
+          <text x="664" y="116" text-anchor="end" fill="#22d3ee">Production</text>
+        </g>
+
+        <!-- Footnote -->
+        <text x="360" y="160" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#7a83a0" text-anchor="middle" font-style="italic">
+          Each segment is one observable handoff. Total = ILT. Then DORA's clock takes over.
+        </text>
+      </svg>
+    </div>
+
+    <p class="tiny" style="margin-top: 22px; max-width: 80ch;">
+      Reused from the <a href="https://withstoa.com/guides/intent-lead-time">Intent Lead Time guide</a>. The fade across the ILT segments isn't decorative: it tracks how load-bearing each sub-latency is in an intent-driven workflow (slide 8).
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 8 — Sub-latencies                                       -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="8" id="s8">
+    <div class="slide-meta"><span class="coord">[ 08 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Sub-latencies</span></div>
+    <h2 class="h2">Naming the four sub-latencies of ILT.</h2>
+
+    <table class="basic" style="margin-top: 24px; max-width: 1180px;">
+      <thead>
+        <tr><th style="width: 32px;"></th><th>Sub-metric</th><th>Clock</th><th>What slows it</th><th>Survives an agent flow?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="stripe"></span></td>
+          <td><strong>Capture</strong></td>
+          <td class="mono">decision made &rarr; recorded</td>
+          <td>"we'll document it later"</td>
+          <td><span class="pill accent">load-bearing</span></td>
+        </tr>
+        <tr>
+          <td><span class="stripe fade-1"></span></td>
+          <td><strong>Sequencing</strong></td>
+          <td class="mono">recorded &rarr; ticket</td>
+          <td>triage queue, sprint cadence</td>
+          <td class="dim">collapses to zero</td>
+        </tr>
+        <tr>
+          <td><span class="stripe fade-2"></span></td>
+          <td><strong>Pickup</strong></td>
+          <td class="mono">ticket &rarr; assigned</td>
+          <td>backlog prioritization</td>
+          <td class="dim">collapses to zero</td>
+        </tr>
+        <tr>
+          <td><span class="stripe fade-3"></span></td>
+          <td><strong>Activation</strong></td>
+          <td class="mono">assigned &rarr; first commit</td>
+          <td>spec ambiguity</td>
+          <td class="dim">collapses to zero</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card accent" style="margin-top: 28px; max-width: 1100px;">
+      <div class="kicker">The load-bearing claim</div>
+      <p class="body" style="margin: 0; color: var(--fg);">
+        Tickets are a project-management technology designed for queueing work to humans. <em class="hl">When the picker is an agent, the spec </em><em class="hl"><strong>is</strong></em><em class="hl"> the assignment.</em> Sequencing, pickup, and activation are scaffolding from the assembly-line era. In a truly intent-driven workflow, three of the four collapse to zero — and only Capture remains.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 9 — Bands                                               -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="9" id="s9">
+    <div class="slide-meta"><span class="coord">[ 09 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Bands</span></div>
+    <h2 class="h2">Where teams currently land.</h2>
+    <p class="lede">First-principles estimates, not benchmark data — because no tool currently measures this.</p>
+
+    <div class="ilt-bands" style="margin-top: 32px; max-width: 980px;">
+      <svg viewBox="0 0 720 190" role="img" aria-label="Intent Lead Time bands plotted on a log time scale from 1 minute to 3 months. Elite under 1 hour, High up to 1 day, Median 1 to 3 weeks, Low more than 1 month.">
+        <!-- Band fills -->
+        <rect x="60"  y="62" width="156" height="36" fill="#6366f1" opacity="0.95" />
+        <rect x="216" y="62" width="114" height="36" fill="#6366f1" opacity="0.7" />
+        <rect x="330" y="62" width="222" height="36" fill="#6366f1" opacity="0.45" />
+        <rect x="552" y="62" width="108" height="36" fill="#6366f1" opacity="0.22" />
+
+        <!-- Band labels (above) -->
+        <g font-family="Inter, system-ui, sans-serif" font-weight="700" letter-spacing="0.08em" text-anchor="middle">
+          <text x="138" y="54" font-size="11" fill="#6366f1">ELITE</text>
+          <text x="273" y="54" font-size="11" fill="#6366f1">HIGH</text>
+          <text x="441" y="54" font-size="11" fill="#eef1f8">MEDIAN</text>
+          <text x="606" y="54" font-size="11" fill="#c4cad9">LOW</text>
+        </g>
+        <!-- Band detail (inside) -->
+        <g font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="500" text-anchor="middle">
+          <text x="138" y="86" fill="#0a0e16">&lt; 1 hr</text>
+          <text x="273" y="86" fill="#0a0e16">1 hr → 1 day</text>
+          <text x="441" y="86" fill="#eef1f8">1 → 3 wks</text>
+          <text x="606" y="86" fill="#c4cad9">&gt; 1 mo</text>
+        </g>
+
+        <!-- Time axis ticks -->
+        <g stroke="#7a83a0" stroke-width="1">
+          <line x1="60"  y1="116" x2="60"  y2="122" />
+          <line x1="138" y1="116" x2="138" y2="122" />
+          <line x1="216" y1="116" x2="216" y2="122" />
+          <line x1="330" y1="116" x2="330" y2="122" />
+          <line x1="444" y1="116" x2="444" y2="122" />
+          <line x1="552" y1="116" x2="552" y2="122" />
+          <line x1="660" y1="116" x2="660" y2="122" />
+        </g>
+        <!-- Time axis labels -->
+        <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="10" fill="#7a83a0">
+          <text x="60"  y="138" text-anchor="start">1 min</text>
+          <text x="138" y="138" text-anchor="middle">10 min</text>
+          <text x="216" y="138" text-anchor="middle">1 hr</text>
+          <text x="330" y="138" text-anchor="middle">1 day</text>
+          <text x="444" y="138" text-anchor="middle">1 wk</text>
+          <text x="552" y="138" text-anchor="middle">1 mo</text>
+          <text x="660" y="138" text-anchor="end">3 mo</text>
+        </g>
+
+        <!-- "where most teams land" pointer -->
+        <g>
+          <line x1="441" y1="160" x2="441" y2="100" stroke="#fbbf24" stroke-dasharray="3 3" stroke-width="1" />
+          <text x="441" y="178" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#fbbf24" text-anchor="middle" font-style="italic">most teams land here</text>
+        </g>
+      </svg>
+    </div>
+
+    <p class="tiny" style="margin-top: 18px; max-width: 88ch;">
+      Reused from the Intent Lead Time guide. Caveat the guide already names: "These bands are first-principles estimates, not benchmarked data. No tool currently measures ILT; these numbers are starting points for the community to refute, refine, or replace." That caveat <em class="cyan">is the deck</em> — see slide 10.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 10 — A NEW HARD measurement problem                     -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="10" id="s10">
+    <div class="slide-meta"><span class="coord">[ 10 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>The hard part</span></div>
+    <h2 class="h2">Why this is a <span class="cyan">new hard</span> measurement problem.</h2>
+    <p class="lede">DORA was easy because Git is an event log. ILT is hard because product decisions aren't.</p>
+
+    <div class="grid4" style="margin-top: 32px; max-width: 1200px; gap: 14px;">
+      <div class="card cyan">
+        <div class="kicker cyan">01</div>
+        <h3 class="h3" style="margin-bottom: 8px;">No native event</h3>
+        <p class="body" style="margin: 0; font-size: 14px;">Commits and deploys have timestamps. <em class="cyan">"We decided"</em> doesn't.</p>
+      </div>
+      <div class="card cyan">
+        <div class="kicker cyan">02</div>
+        <h3 class="h3" style="margin-bottom: 8px;">No schema</h3>
+        <p class="body" style="margin: 0; font-size: 14px;">Decisions live in Slack threads, transcripts, doc revisions, head-nods. None of those is structured data.</p>
+      </div>
+      <div class="card cyan">
+        <div class="kicker cyan">03</div>
+        <h3 class="h3" style="margin-bottom: 8px;">No agreed origin</h3>
+        <p class="body" style="margin: 0; font-size: 14px;">Was the decision made when it was <em class="cyan">spoken</em>, <em class="cyan">agreed</em>, or <em class="cyan">captured</em>? Three different timestamps.</p>
+      </div>
+      <div class="card cyan">
+        <div class="kicker cyan">04</div>
+        <h3 class="h3" style="margin-bottom: 8px;">Fuzzy causality</h3>
+        <p class="body" style="margin: 0; font-size: 14px;">Mapping a deployed line of code back to the decision that birthed it requires intent tracing the toolchain wasn't built for.</p>
+      </div>
+    </div>
+
+    <div class="card amber" style="margin-top: 28px; max-width: 1100px;">
+      <div class="kicker amber">why now</div>
+      <p class="body" style="margin: 0; color: var(--fg);">
+        Pre-agents, this didn't matter — implementation was the long pole and dominated the equation. Post-agents, implementation collapsed and these four obstacles became the dominant terms. <em class="hl">The measurement problem became newly urgent at the exact moment it became newly hard.</em>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 11 — Vendor landscape                                   -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="11" id="s11">
+    <div class="slide-meta"><span class="coord">[ 11 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Today's dashboards</span></div>
+    <h2 class="h2">What today's dashboards actually measure.</h2>
+    <p class="body" style="max-width: 80ch;">Every vendor positions its data sources as <em>"the value stream."</em> Most measure post-Jira time. The pre-Jira window remains uninstrumented.</p>
+
+    <table class="basic" style="margin-top: 22px; max-width: 1240px;">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Vendor / framework</th>
+          <th style="width: 22%;">Clock starts</th>
+          <th style="width: 22%;">Clock stops</th>
+          <th style="width: 18%;">Sees decision time?</th>
+          <th>Category</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Planview / Tasktop · Flow Time</strong></td>
+          <td class="mono">value-stream entry (first active state)</td>
+          <td class="mono">delivered to customer</td>
+          <td><span class="pill amber">partial</span></td>
+          <td class="dim">VSM platform</td>
+        </tr>
+        <tr>
+          <td><strong>GitLab · Value Stream Analytics</strong></td>
+          <td class="mono">issue created</td>
+          <td class="mono">merged</td>
+          <td><span class="pill" style="color: var(--mute);">no</span></td>
+          <td class="dim">VSM (devops-side)</td>
+        </tr>
+        <tr>
+          <td><strong>Jellyfish, LinearB, Faros, DX, Swarmia</strong></td>
+          <td class="mono">ticket "in progress" or first commit</td>
+          <td class="mono">merged / deployed</td>
+          <td><span class="pill" style="color: var(--mute);">no</span></td>
+          <td class="dim">SEI (engineering intelligence)</td>
+        </tr>
+        <tr>
+          <td><strong>DORA</strong></td>
+          <td class="mono">commit</td>
+          <td class="mono">production</td>
+          <td><span class="pill" style="color: var(--mute);">no</span></td>
+          <td class="dim">delivery performance</td>
+        </tr>
+        <tr class="miss">
+          <td><strong>What's missing</strong></td>
+          <td class="mono">decision</td>
+          <td class="mono">→ captured → ticketed → committed</td>
+          <td><span class="pill cyan">unmeasured</span></td>
+          <td class="dim">— no category yet</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="tiny" style="margin-top: 22px; max-width: 96ch;">
+      Forrester named Planview a Leader in the VSM Wave Q2 2025. Gartner now publishes a separate <em>Software Engineering Intelligence (SEI)</em> category. The bifurcation matters: even the VSM tools that span the longest window can't see the time <em class="cyan">before</em> a request becomes a tracked work item.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 12 — Counter-arguments                                  -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="12" id="s12">
+    <div class="slide-meta"><span class="coord">[ 12 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Counter-arguments</span></div>
+    <h2 class="h2">The pushback, steelmanned.</h2>
+
+    <div class="grid2" style="margin-top: 24px; max-width: 1200px;">
+      <div class="counter-card">
+        <p class="claim">"Value is unmeasurable. Outcomes are lagging and noisy."</p>
+        <p class="reply">True for outcome value. Not true for ship value. The honest move is to call this what it is — a <strong>flow-time proxy</strong> from decision to running in production — not a value-realization metric. Ship value is measurable; outcome value is for a different deck and a different time horizon.</p>
+      </div>
+      <div class="counter-card">
+        <p class="claim">"DORA is sufficient. We don't need more dashboards."</p>
+        <p class="reply">DORA's strength <em>is</em> its narrowness — four numbers, every team can compute them, a decade of benchmarks. The fix isn't ten new dashboards. It's <strong>one companion metric</strong> on the side DORA was never built to see.</p>
+      </div>
+      <div class="counter-card">
+        <p class="claim">"VSM is vendor-speak. It's just Jira rollups in Lean clothing."</p>
+        <p class="reply">Often, yes. The Flow Framework is genuinely useful; most VSM dashboards are repackaged ALM. Argue the metric on its merits, not its label. Pre-Jira measurement is missing whatever vocabulary you choose.</p>
+      </div>
+      <div class="counter-card">
+        <p class="claim">"AI makes us faster. Why measure?"</p>
+        <p class="reply">METR (July 2025) RCT: experienced developers were <strong>~19% slower</strong> with AI than without — while <em>believing</em> they were ~24% faster. Velocity intuition is unreliable. <strong>Measure or kid yourself.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 13 — The measurement that doesn't exist yet             -->
+  <!-- ============================================================ -->
+  <section class="slide" data-slide="13" id="s13">
+    <div class="slide-meta"><span class="coord">[ 13 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>The frontier</span></div>
+    <h2 class="h2">The measurement that doesn't exist yet.</h2>
+    <p class="body" style="max-width: 84ch;">Slide 11 showed what today's tools <em>do</em> measure. This slide names what they'd have to start collecting to close the gap. Four pieces of missing schema:</p>
+
+    <div class="schema-grid">
+      <div class="schema-card">
+        <div class="hd"><span class="num">01</span> primitive</div>
+        <h4>Decision events</h4>
+        <p>A first-class timestamp for "we decided X" — with provenance: who decided, where, what was decided. <span class="closest">Closest analog today: design-doc creation time, which conflates decision with documentation.</span></p>
+      </div>
+      <div class="schema-card">
+        <div class="hd"><span class="num">02</span> primitive</div>
+        <h4>Capture latency</h4>
+        <p>The delta between <code>t(decision)</code> and <code>t(decision-recorded-as-machine-readable)</code>. <span class="closest">Currently inferred by hand from meeting transcripts and doc revision history.</span></p>
+      </div>
+      <div class="schema-card">
+        <div class="hd"><span class="num">03</span> primitive</div>
+        <h4>Intent → commit linkage</h4>
+        <p>A traceable edge from a deployed line of code back to the decision that birthed it. <span class="closest">Today's "branch name in PR title" convention is the loosest possible version of this.</span></p>
+      </div>
+      <div class="schema-card">
+        <div class="hd"><span class="num">04</span> primitive</div>
+        <h4>Decision-graph topology</h4>
+        <p>Decisions don't fire and forget. They amend, supersede, or branch each other. <span class="closest">No mainstream PM tool models this as a graph.</span></p>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top: 24px; max-width: 92ch;">
+      This is the measurement frontier. Naming the missing schema is the precondition for anyone — vendor, framework author, or in-house team — to measure Lead Time to Value end-to-end.
+    </p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 14 — Appendix A · Definitions                           -->
+  <!-- ============================================================ -->
+  <section class="slide appendix" data-slide="14" id="s14">
+    <div class="slide-meta"><span class="coord">[ 14 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Appendix A · Definitions</span></div>
+    <h2 class="h2">Definitions cheat sheet.</h2>
+    <p class="lede" style="margin-bottom: 12px;">Every metric named in this deck, in one place.</p>
+
+    <dl class="glossary">
+      <dt>Lead Time to Value</dt>
+      <dd>"The elapsed time from when work is requested until it delivers measurable value to customers or the business" (<a href="https://agilebyfarr.com/2025/10/lead-time-to-value-the-metric-that-actually-matters/">Farr, 2025</a>). Five stages — Discovery, Development, Deployment, Adoption, Value Realisation — that this deck collapses into two halves: Lead Time to Ship and Lead Time to Realize.</dd>
+
+      <dt>Lead Time to Ship</dt>
+      <dd>Decision made → change running in production. Bounded by events that can be timestamped if instrumented. The focus of this deck.</dd>
+
+      <dt>Lead Time to Realize</dt>
+      <dd>In production → outcome signal (revenue, retention, NPS delta). Lagging, noisy, confounded; useful as a separate clock.</dd>
+
+      <dt>Flow Time<br/><span style="font-weight: 400; color: var(--mute);">(Kersten / Tasktop)</span></dt>
+      <dd>"From the point that work is accepted into the value stream — first active state — to when it's available to the customer." Closest commercial analog to Lead Time to Ship.</dd>
+
+      <dt>DORA Lead Time for Changes</dt>
+      <dd>"From a code change being committed to the repository to the same change running in production." Clock starts at <code>git commit</code>.</dd>
+
+      <dt>Cycle Time<br/><span style="font-weight: 400; color: var(--mute);">(Jira / SEI tools)</span></dt>
+      <dd>Typically: ticket "in progress" → merged. A subset of Lead Time to Ship that excludes capture, sequencing, and pickup.</dd>
+
+      <dt>Intent Lead Time (ILT)</dt>
+      <dd><code>t(first commit) − t(product decision captured)</code>. The pre-commit half of Lead Time to Ship. Dovetails with DORA at the commit boundary.</dd>
+
+      <dt>Capture latency</dt>
+      <dd>ILT sub-component: decision made → decision recorded as artifact. The only sub-latency that survives an intent-driven workflow.</dd>
+
+      <dt>Sequencing latency</dt>
+      <dd>ILT sub-component: artifact recorded → ticket created. Vestigial in agent-driven flows.</dd>
+
+      <dt>Pickup latency</dt>
+      <dd>ILT sub-component: ticket created → assigned. Vestigial in agent-driven flows.</dd>
+
+      <dt>Activation latency</dt>
+      <dd>ILT sub-component: assigned → first commit. Vestigial in agent-driven flows.</dd>
+
+      <dt>Fuzzy front end<br/><span style="font-weight: 400; color: var(--mute);">(Reinertsen / Cooper)</span></dt>
+      <dd>Pre-software lineage for the same idea: the period from opportunity identification to project commitment. <em>"Fuzziness consumes time."</em></dd>
+    </dl>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SLIDE 15 — Appendix B · Sources                               -->
+  <!-- ============================================================ -->
+  <section class="slide appendix" data-slide="15" id="s15">
+    <div class="slide-meta"><span class="coord">[ 15 <span class="total">/ 15</span> ]</span><span class="rule"></span><span>Appendix B · Sources</span></div>
+    <h2 class="h2">Receipts.</h2>
+    <p class="lede">Every load-bearing claim traces to one of these. Vendor sources flagged.</p>
+
+    <div class="src-grid">
+      <div>
+        <h4>Lead Time to Value · canonical</h4>
+        <ul>
+          <li><a href="https://agilebyfarr.com/2025/10/lead-time-to-value-the-metric-that-actually-matters/">Farr · Lead Time to Value: The Metric That Actually Matters (Oct 2025)</a> &mdash; verbatim definition and 5-stage breakdown used on slide 4</li>
+          <li><a href="https://blog.planview.com/flow-time-vs-lead-time/" class="vendor">Flow Time vs. Lead Time — Tasktop / Planview</a></li>
+          <li><a href="https://www.planview.com/products-solutions/solutions/value-stream-management/use-cases/flow-framework/" class="vendor">Planview · Flow Framework</a></li>
+          <li>Mik Kersten, <em>Project to Product</em> (2018)</li>
+          <li><a href="https://www.planview.com/products-solutions/solutions/value-stream-management/" class="vendor">Forrester Wave: VSM Solutions, Q2 2025</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>DORA</h4>
+        <ul>
+          <li><a href="https://dora.dev/guides/dora-metrics/">dora.dev · software delivery performance metrics</a></li>
+          <li><a href="https://docs.gitlab.com/user/analytics/dora_metrics/">GitLab · DORA metrics docs</a></li>
+          <li><a href="https://www.aviator.co/blog/everything-wrong-with-dora-metrics/">Aviator · Everything Wrong with DORA Metrics</a></li>
+          <li><a href="https://getdx.com/blog/2024-dora-report-summary-laura-tacho/" class="vendor">DX · 2024 DORA report summary</a></li>
+          <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report">Google Cloud · Announcing the 2025 DORA Report</a></li>
+          <li><a href="https://dora.dev/research/2025/dora-report/">DORA · State of AI-assisted Software Development 2025</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Agents shifted the bottleneck (2025–2026)</h4>
+        <ul>
+          <li><a href="https://www.infoq.com/news/2026/03/agoda-ai-code-bottleneck/">InfoQ / Agoda · Coding Was Never the Bottleneck</a></li>
+          <li><a href="https://thenewstack.io/context-is-ai-codings-real-bottleneck-in-2026/">The New Stack · Context is AI coding's real bottleneck</a></li>
+          <li><a href="https://www.faros.ai/blog/key-takeaways-from-the-dora-report-2025" class="vendor">Faros AI · 2025 DORA Report Key Takeaways</a></li>
+          <li><a href="https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf">Anthropic · 2026 Agentic Coding Trends Report</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Counter-evidence (non-vendor)</h4>
+        <ul>
+          <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR · Measuring the Impact of Early-2025 AI on Experienced OSS Developer Productivity</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Fuzzy front end · pre-software</h4>
+        <ul>
+          <li>Smith &amp; Reinertsen, <em>Developing Products in Half the Time</em> (1991)</li>
+          <li>Reinertsen, <em>Principles of Product Development Flow</em></li>
+          <li><a href="https://blackswanfarming.com/fuzzy-front-end/">Black Swan Farming · Fuzzy Front End</a></li>
+          <li><a href="https://sloanreview.mit.edu/article/integrating-the-fuzzy-front-end-of-new-product-development/">MIT Sloan · Integrating the Fuzzy Front End</a></li>
+          <li>Robert G. Cooper · Stage-Gate framework</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Intent Lead Time · existing argument</h4>
+        <ul>
+          <li><a href="https://withstoa.com/guides/intent-lead-time">Intent Lead Time guide · withstoa.com</a></li>
+          <li><a href="https://specstory.com/whitepapers/beyond-code-centric-specstory-2025.pdf">Beyond Code-Centric whitepaper (SpecStory, 2025)</a></li>
+          <li><a href="https://github.com/gregce/ai-product-development">Parent deck · ai-product-development</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- bottom chrome: hint + dots + counter -->
+<div class="chrome-bottom">
+  <div class="hint"><kbd>←</kbd><kbd>→</kbd> navigate · <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> jump · <kbd>Home</kbd>/<kbd>End</kbd> first/last</div>
+  <div class="dots" id="dots"></div>
+  <div class="counter"><span class="current" id="cur">01</span> / <span id="total">15</span></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const deck   = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".slide")];
+  const dots   = document.getElementById("dots");
+  const ticks  = document.getElementById("ticks");
+  const total  = slides.length;
+  let current  = 0;
+
+  document.getElementById("total").textContent = String(total).padStart(2, "0");
+
+  // build dot nav
+  for (let i = 0; i < total; i++) {
+    const btn = document.createElement("button");
+    btn.className = "dot-btn" + (i === 0 ? " active" : "");
+    btn.setAttribute("aria-label", "Slide " + (i + 1));
+    btn.addEventListener("click", () => go(i));
+    dots.appendChild(btn);
+  }
+
+  // build tick-rule progress
+  for (let i = 0; i < total; i++) {
+    const t = document.createElement("div");
+    t.className = "tick" + (i === 0 ? " passed" : "");
+    if ((i + 1) % 5 === 0) t.classList.add("major");
+    ticks.appendChild(t);
+  }
+
+  function go(idx) {
+    if (idx < 0 || idx >= total || idx === current) return;
+    slides[current].classList.remove("active");
+    slides[current].classList.add("prev");
+    slides[idx].classList.remove("prev");
+    slides[idx].classList.add("active");
+    dots.children[current].classList.remove("active");
+    dots.children[idx].classList.add("active");
+    // update tick-rule
+    [...ticks.children].forEach((t, i) => {
+      t.classList.toggle("passed", i <= idx);
+    });
+    current = idx;
+    document.getElementById("cur").textContent = String(idx + 1).padStart(2, "0");
+    window.location.hash = "s" + (idx + 1);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    switch (e.key) {
+      case "ArrowRight": case " ": case "PageDown": case "j": go(current + 1); e.preventDefault(); break;
+      case "ArrowLeft":  case "PageUp":   case "k": go(current - 1); e.preventDefault(); break;
+      case "Home": go(0); e.preventDefault(); break;
+      case "End":  go(total - 1); e.preventDefault(); break;
+      default:
+        if (/^[1-9]$/.test(e.key)) { go(parseInt(e.key, 10) - 1); e.preventDefault(); }
+        else if (e.key === "0") { go(9); e.preventDefault(); }
+    }
+  });
+
+  // touch / swipe
+  let tx = 0, ty = 0;
+  document.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  // deep link (#s3)
+  const m = /^#s(\d+)$/.exec(window.location.hash);
+  if (m) { const idx = parseInt(m[1], 10) - 1; if (idx > 0) setTimeout(() => go(idx), 0); }
+})();
+</script>
+
+</body>
+</html>

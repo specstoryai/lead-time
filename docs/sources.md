@@ -4,6 +4,7 @@ Every load-bearing claim in [`slides/outline.md`](../slides/outline.md) traces t
 
 ## Lead Time to Value — canonical definitions
 
+- [Agile by Farr — *Lead Time to Value: The Metric That Actually Matters* (Oct 2025)](https://agilebyfarr.com/2025/10/lead-time-to-value-the-metric-that-actually-matters/) — used as the primary verbatim source on slide 4. Defines LTTV as *"the elapsed time from when work is requested until it delivers measurable value to customers or the business"* and breaks it into five stages: Discovery, Development, Deployment, Adoption, Value Realisation. The deck collapses these five into two halves (Lead Time to Ship + Lead Time to Realize).
 - [Flow Time vs. Lead Time — Tasktop / Planview blog](https://blog.planview.com/flow-time-vs-lead-time/) *(vendor)*
 - [Planview — Flow Framework](https://www.planview.com/products-solutions/solutions/value-stream-management/use-cases/flow-framework/) *(vendor)*
 - Mik Kersten, *Project to Product* (2018) — origin of the Flow Framework; defines Flow Time as "first active state → available to customer."

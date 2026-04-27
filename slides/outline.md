@@ -35,14 +35,20 @@ Take-home: every framework is right about its own clock; none of them measures t
 
 ## 4 — Define Lead Time to Value (the umbrella)
 
-**Lead Time to Value = t(value realized) − t(decision made).**
+Lead with the verbatim definition from [Farr's Oct 2025 piece](https://agilebyfarr.com/2025/10/lead-time-to-value-the-metric-that-actually-matters/) — *"the elapsed time from when work is requested until it delivers measurable value to customers or the business."*
 
-Acknowledge upfront: outcome value is lagging and noisy, so honest practice splits it into two measurable halves:
+Use Farr's five-stage breakdown as the umbrella:
 
-- **Lead Time to Ship** (decision → in production)
-- **Lead Time to Realize** (in production → outcome signal)
+`LTTV = Discovery + Development + Deployment + Adoption + Value Realisation`
+
+The deck collapses those five stages into two halves:
+
+- **Lead Time to Ship** = Discovery + Development + Deployment (events you can timestamp if you choose to instrument them)
+- **Lead Time to Realize** = Adoption + Value Realisation (lagging outcome signals, different measurement problem)
 
 This deck is about **Lead Time to Ship**, because that's where the bottleneck moved.
+
+Pull-quote for the close: *"Every day a feature waits to deliver value is a day your organisation pays for work it hasn't yet benefited from."* — Farr, 2025.
 
 ## 5 — DORA's blind spot (by design, not by mistake)
 
