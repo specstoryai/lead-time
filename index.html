@@ -995,12 +995,139 @@
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
   }
 
-  /* ---------- responsive cleanup ------------------------------- */
+  /* ---------- responsive: tablet ------------------------------ */
   @media (max-width: 1100px) {
     .slide { padding: 72px 56px 110px; }
-    .panel-pair, .grid2, .schema-grid, .src-grid, .formula-card .halves {
+    .panel-pair, .grid2, .schema-grid, .src-grid, .formula-card .halves,
+    .def-pair, .glossary {
       grid-template-columns: 1fr;
     }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid3 { grid-template-columns: repeat(2, 1fr); }
+    .gene-row, .gene-axis { grid-template-columns: 180px 1fr 90px; }
+    .gene-row .name { font-size: 12px; }
+  }
+
+  /* ---------- responsive: phone ------------------------------- */
+  @media (max-width: 760px) {
+    /* slide chrome */
+    .slide { padding: 56px 18px 90px; }
+    .slide-meta { font-size: 10px; gap: 10px; margin-bottom: 18px; }
+    .slide-meta .rule { height: 12px; }
+
+    /* override every inline white-space:nowrap and width:max-content
+       so titles, ledes, and quotes wrap naturally instead of running
+       off the screen */
+    [style*="white-space: nowrap"] { white-space: normal !important; }
+    [style*="width: max-content"]  { width: auto !important; }
+    .title-slide .subtitle { white-space: normal; }
+    .dt-seg { white-space: normal; text-align: center; padding: 0 6px; line-height: 1.2; }
+
+    /* typography */
+    .h1 { font-size: clamp(28px, 7.4vw, 38px); }
+    .h2 { font-size: clamp(22px, 6vw, 30px); }
+    .h3 { font-size: 16px; }
+    .lede { font-size: clamp(15px, 4vw, 17px); max-width: 100%; }
+    .body { font-size: clamp(13.5px, 3.6vw, 15px); max-width: 100%; }
+    .tiny { font-size: 11.5px; }
+    .title-slide .h1 { font-size: clamp(34px, 9vw, 52px); }
+    .title-slide .subtitle { font-size: clamp(16px, 4.4vw, 22px); }
+    .title-slide .byline { font-size: 12px; margin-top: 36px; }
+
+    /* collapse all multi-column blocks to single column */
+    .grid2, .grid3, .grid4, .panel-pair, .schema-grid, .src-grid,
+    .formula-card .halves, .def-pair, .glossary {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* tables: scroll horizontally */
+    table.basic { font-size: 12px; min-width: 560px; }
+    .slide table.basic + p, .slide .basic { display: revert; }
+    section.slide > table.basic,
+    section.slide div:has(> table.basic) {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* wrap any standalone table.basic in its own scrolling container */
+    table.basic { display: block; overflow-x: auto; }
+
+    /* genealogy chart: collapse the 3-col grid into a single column,
+       label / bar / frame stack vertically */
+    .gene-row { grid-template-columns: 1fr !important; gap: 8px !important; }
+    .gene-axis { grid-template-columns: 1fr !important; gap: 0 !important; }
+    .gene-axis .ax { font-size: 8.5px; padding: 6px 0 0; }
+    .gene-row .frame { font-size: 10px; opacity: 0.7; }
+    .gene-row .name { font-size: 13px; }
+    .gene-track { height: 26px; }
+    .gene-seg { font-size: 8.5px; padding: 0 4px; }
+
+    /* dovetail */
+    .dovetail { margin: 110px auto 24px; }
+    .dovetail-bar { height: 48px; }
+    .dt-seg { font-size: 11px; }
+    .dt-bracket { height: 6px; }
+    .dt-bracket .bk-label { font-size: 9px; padding: 0 4px; top: -14px; }
+    .dt-bracket.umbrella { top: -78px; height: 8px; }
+    .dt-bracket.umbrella .bk-label { font-size: 10px; }
+    .dt-marker .lab { font-size: 9.5px; }
+    .dt-marker .sub { font-size: 9px; }
+
+    /* slide-5 def-pair cards */
+    .def-card { padding: 16px 18px; }
+    .def-card .lab { font-size: 11.5px; margin-bottom: 8px; }
+    .def-card .form { font-size: 13px; }
+    .def-card .dsc { font-size: 13.5px; line-height: 1.5; }
+
+    /* slide-4 formula card + LTTV stages */
+    .formula-card { padding: 20px 18px; }
+    .formula-card .formula { font-size: 13px; white-space: normal; line-height: 1.5; }
+    .formula-card .attrib { font-size: 10.5px; }
+    .ltv-stages { margin: 32px 0 0; }
+    .ltv-bar { height: auto; flex-direction: column; gap: 6px; margin-top: 14px; }
+    .ltv-seg { padding: 10px 12px; font-size: 11.5px; min-height: 36px; }
+    .ltv-bracket { display: none; }
+    .ltv-axis { display: none; }
+    .formula-card .half { padding: 12px 14px; }
+    .formula-card .half h4 { font-size: 15px; }
+    .formula-card .half p { font-size: 12.5px; }
+
+    /* slide-6 epoch panels */
+    .epoch-panel { padding: 16px 18px; }
+    .epoch-panel h3 { font-size: 17px; }
+    .epoch-row { grid-template-columns: 110px 1fr; }
+    .epoch-row .lbl { font-size: 11px; }
+
+    /* slide-13 schema cards */
+    .schema-card { padding: 14px 16px; }
+    .schema-card h4 { font-size: 16px; }
+    .schema-card p { font-size: 12.5px; }
+
+    /* counter cards (slide 12) */
+    .counter-card { padding: 14px 16px; }
+    .counter-card .claim { font-size: 13px; padding-left: 10px; }
+    .counter-card .reply { font-size: 12.5px; }
+
+    /* glossary */
+    .glossary dt { font-size: 12px; }
+    .glossary dd { font-size: 12.5px; }
+
+    /* sources */
+    .src-grid h4 { font-size: 11px; }
+    .src-grid ul { font-size: 12px; }
+
+    /* chrome */
+    .chrome-top { padding: 10px 14px; }
+    .chrome-top .brand { font-size: 10.5px; }
+    .chrome-top .brand strong { font-size: 11px; }
+    .chrome-bottom { grid-template-columns: 1fr; gap: 8px; padding: 10px 14px 12px; }
+    .hint { display: none; }
+    .dots { order: -1; gap: 5px; }
+    .dot-btn { width: 6px; height: 6px; }
+    .counter { font-size: 10px; }
+
+    /* SVG diagrams scale via viewBox already; just ensure they
+       don't blow past their container */
+    .ilt-comp svg, .ilt-bands svg { width: 100%; height: auto; }
   }
 </style>
 </head>
