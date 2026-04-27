@@ -622,7 +622,7 @@
   /* ---------- dovetail timeline (slide 5) ----------------------- */
 
   .dovetail {
-    margin: 50px 0 24px;
+    margin: 96px 0 24px;
     max-width: 980px;
   }
   .dovetail-bar {
@@ -711,6 +711,24 @@
   }
   .dt-bracket.ilt  { border-color: var(--accent); color: var(--accent-2); }
   .dt-bracket.dora { border-color: var(--cyan);   color: var(--cyan-2); }
+
+  /* outer umbrella bracket: spans the full Lead Time to Ship range,
+     above the two inner halves. Drawn in a muted neutral so it reads
+     as the frame around the two accented halves rather than competing
+     with them. */
+  .dt-bracket.umbrella {
+    top: -98px;
+    height: 12px;
+    border-width: 1.5px;
+    border-color: var(--fg-2);
+    color: var(--fg);
+  }
+  .dt-bracket.umbrella .bk-label {
+    top: -18px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
 
   /* ---------- yesterday/today panels (slide 6) ----------------- */
 
@@ -1123,11 +1141,15 @@
 
     <div class="dovetail">
       <div class="dovetail-bar">
-        <!-- ILT bracket -->
+        <!-- Outer umbrella: Lead Time to Ship spans the whole pipeline -->
+        <div class="dt-bracket umbrella" style="left: 0; width: 100%;">
+          <span class="bk-label">LEAD TIME TO SHIP</span>
+        </div>
+        <!-- ILT bracket (left half) -->
         <div class="dt-bracket ilt" style="left: 0; width: calc(5/7 * 100%);">
           <span class="bk-label">INTENT LEAD TIME</span>
         </div>
-        <!-- DORA bracket -->
+        <!-- DORA bracket (right half) -->
         <div class="dt-bracket dora" style="left: calc(5/7 * 100%); width: calc(2/7 * 100%);">
           <span class="bk-label">DORA · LEAD TIME FOR CHANGES</span>
         </div>
