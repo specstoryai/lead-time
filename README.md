@@ -18,9 +18,19 @@
 
 ---
 
-## The thesis in one paragraph
+## The thesis
 
-Software has a measurement gap, and AI coding agents just made it expensive. DORA measures `commit → production`. Value Stream Management vendors (Planview/Tasktop's Flow Time, GitLab VSA) measure `ticket → delivered`. Engineering Intelligence tools (Jellyfish, LinearB, Faros, DX) measure `ticket-in-progress → merged`. None of them measure the part product leaders actually hire for: **how long it takes a decision to become realized value**. That umbrella is *Lead Time to Value*. The new bottleneck inside it is *Intent Lead Time* — the time from a product decision being made to the first commit implementing it. Pre-agents, the bottleneck was implementation, so nobody noticed. Post-agents, implementation collapsed from days to hours and the gap became the dominant term in the equation. Measuring it is genuinely hard, which is exactly why it's a frontier problem worth a deck.
+**Software has a measurement gap, and AI coding agents just made it expensive.**
+
+Today's dashboards each measure a different slice of the pipeline:
+
+- **DORA** — `commit → production`
+- **Value Stream Management** (Planview/Tasktop Flow Time, GitLab VSA) — `ticket → delivered`
+- **Engineering Intelligence** (Jellyfish, LinearB, Faros, DX) — `ticket-in-progress → merged`
+
+None of them measure the part product leaders actually hire for: *how long it takes a decision to become realized value*. That umbrella is **Lead Time to Value**. The new bottleneck inside it is **Intent Lead Time**: the time from a product decision being made to the first commit implementing it.
+
+Pre-agents, the bottleneck was implementation, so nobody noticed. Post-agents, implementation collapsed from days to hours and the gap became the dominant term in the equation. Measuring it is genuinely hard, which is exactly why it's a frontier problem worth a deck.
 
 ## Repo layout
 
