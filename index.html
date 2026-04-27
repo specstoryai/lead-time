@@ -1075,28 +1075,28 @@
       <div class="gene-row">
         <div class="name">Lean / Reinertsen<span class="sub">Developing Products in Half the Time, 1991</span></div>
         <div class="gene-track">
-          <div class="gene-seg" style="left: 8%; right: 8%;">opportunity → market</div>
+          <div class="gene-seg" style="left: 2%; right: 2%;">opportunity → market</div>
         </div>
         <div class="frame">whole stream</div>
       </div>
       <div class="gene-row">
         <div class="name">Flow Framework / Kersten<span class="sub">Project to Product, 2018 (Tasktop / Planview)</span></div>
         <div class="gene-track">
-          <div class="gene-seg" style="left: 22%; right: 8%;">request → delivered</div>
+          <div class="gene-seg" style="left: 25%; right: 25%;">request → delivered</div>
         </div>
         <div class="frame">post-request</div>
       </div>
       <div class="gene-row">
         <div class="name">SEI vendors<span class="sub">Jellyfish, LinearB, Faros, DX, Swarmia</span></div>
         <div class="gene-track">
-          <div class="gene-seg" style="left: 50%; right: 16%;">ticket in-progress → merged</div>
+          <div class="gene-seg" style="left: 50%; right: 25%;">ticket in-progress → merged</div>
         </div>
         <div class="frame">post-ticket</div>
       </div>
       <div class="gene-row">
         <div class="name">DORA<span class="sub">Forsgren et al., 2014; dora.dev</span></div>
         <div class="gene-track">
-          <div class="gene-seg cyan" style="left: 64%; right: 8%;">commit → production</div>
+          <div class="gene-seg cyan" style="left: 58%; right: 25%;">commit → production</div>
         </div>
         <div class="frame">post-commit</div>
       </div>
@@ -1231,17 +1231,6 @@
         <div class="lab">DORA · Lead Time for Changes</div>
         <div class="form">LTFC &nbsp;=&nbsp; t(production) &nbsp;−&nbsp; t(commit)</div>
         <p class="dsc">"The elapsed time from a code change being committed to the same change running in production." &mdash; <a href="https://dora.dev/guides/dora-metrics/">dora.dev</a></p>
-      </div>
-    </div>
-
-    <div class="grid2" style="margin-top: 28px; max-width: 1100px;">
-      <div class="card">
-        <div class="kicker">Why it was right then</div>
-        <p class="body" style="margin: 0;">In 2014, nothing upstream of <code>git commit</code> was reliably measurable for most teams. DORA picked the part of the pipeline CI/CD, infrastructure, and release engineering could directly improve. That was the correct call for its decade.</p>
-      </div>
-      <div class="card cyan">
-        <div class="kicker cyan">Why it's a gap now</div>
-        <p class="body" style="margin: 0;">The expensive work used to begin where DORA's clock starts. With agents, it now <em class="cyan">ends</em> there. Coding is no longer the long pole. The long pole is everything that happens before a single line of code gets written.</p>
       </div>
     </div>
   </section>
